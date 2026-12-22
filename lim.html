@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>Video sulla LIM</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{position:absolute;inset:0;width:100%;height:100%}</style></head>
+<body><div id="p"></div>
+<script>
+/* Pagina ponte delle video lezioni: mostra un video di YouTube dentro la LIM del sito.
+   Uso: lim.html?v=ID_DEL_VIDEO&t=SECONDI  — accetta dal sito solo {seek:secondi} e {play:1}. */
+var q=new URLSearchParams(location.search),id=(q.get("v")||"").replace(/[^A-Za-z0-9_-]/g,""),t=parseInt(q.get("t")||"0",10)||0,pl=null;
+function manda(m){try{parent.postMessage(m,"*")}catch(e){}}
+window.onYouTubeIframeAPIReady=function(){pl=new YT.Player("p",{videoId:id,playerVars:{start:t,rel:0,playsinline:1,autoplay:q.get("a")==="1"?1:0},
+ events:{onReady:function(){manda({pronto:1})}}});setInterval(function(){if(pl&&pl.getCurrentTime)manda({t:pl.getCurrentTime()})},1000)};
+window.addEventListener("message",function(e){var d=e.data||{};if(!pl||!pl.seekTo)return;if(typeof d.seek==="number"&&isFinite(d.seek)){pl.seekTo(Math.max(0,d.seek),true);pl.playVideo()}else if(d.play===1)pl.playVideo()});
+var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s);
+</script></body></html>
